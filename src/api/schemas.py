@@ -740,6 +740,8 @@ class VKPostGenerateHistoryItemSummary(BaseModel):
     publish_requested: bool = False
     language: str | None = None
     length: str | None = None
+    ai_provider: str | None = None
+    use_kb_image_references: bool | None = None
     published: bool = False
     post_id: int | None = None
     owner_id: int | None = None
@@ -771,6 +773,8 @@ class VKPostGenerateHistoryItemResponse(BaseModel):
     publish_requested: bool = False
     language: str | None = None
     length: str | None = None
+    ai_provider: str | None = None
+    use_kb_image_references: bool | None = None
     published: bool = False
     post_id: int | None = None
     owner_id: int | None = None

@@ -34,6 +34,8 @@ def _init_db() -> None:
                 publish_requested INTEGER NOT NULL DEFAULT 0,
                 language TEXT,
                 length TEXT,
+                ai_provider TEXT,
+                use_kb_image_references INTEGER NOT NULL DEFAULT 1,
                 published INTEGER NOT NULL DEFAULT 0,
                 post_id INTEGER,
                 owner_id INTEGER,
@@ -44,6 +46,15 @@ def _init_db() -> None:
             )
             """
         )
+        cur.execute("PRAGMA table_info(vk_post_generation_history)")
+        columns = {str(row[1]) for row in cur.fetchall()}
+        if "ai_provider" not in columns:
+            cur.execute("ALTER TABLE vk_post_generation_history ADD COLUMN ai_provider TEXT")
+        if "use_kb_image_references" not in columns:
+            cur.execute(
+                "ALTER TABLE vk_post_generation_history "
+                "ADD COLUMN use_kb_image_references INTEGER NOT NULL DEFAULT 1"
+            )
         conn.commit()
 
 
@@ -63,11 +74,11 @@ def save_generated_post(
             """
             INSERT INTO vk_post_generation_history (
                 created_at, prompt, theme, tone, content_type,
-                publish_requested, language, length,
+                publish_requested, language, length, ai_provider, use_kb_image_references,
                 published, post_id, owner_id, char_count, word_count,
                 text_preview, response_json
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 _utc_now_iso(),
@@ -78,6 +89,8 @@ def save_generated_post(
                 1 if bool(request_data.get("publish")) else 0,
                 str(request_data.get("language") or "ru"),
                 str(request_data.get("length") or "medium"),
+                str(request_data.get("ai_provider") or "auto"),
+                1 if bool(request_data.get("use_kb_image_references", True)) else 0,
                 1 if bool(response_data.get("published")) else 0,
                 int(response_data.get("post_id") or 0) if response_data.get("post_id") is not None else None,
                 int(response_data.get("owner_id") or 0) if response_data.get("owner_id") is not None else None,
@@ -101,7 +114,7 @@ def list_generated_posts(limit: int = 30) -> list[dict]:
             """
             SELECT
                 id, created_at, prompt, theme, tone, content_type,
-                publish_requested, language, length,
+                publish_requested, language, length, ai_provider, use_kb_image_references,
                 published, post_id, owner_id, char_count, word_count, text_preview
             FROM vk_post_generation_history
             ORDER BY id DESC
@@ -121,7 +134,7 @@ def get_generated_post(history_id: int) -> dict | None:
             """
             SELECT
                 id, created_at, prompt, theme, tone, content_type,
-                publish_requested, language, length,
+                publish_requested, language, length, ai_provider, use_kb_image_references,
                 published, post_id, owner_id, char_count, word_count, text_preview,
                 response_json
             FROM vk_post_generation_history

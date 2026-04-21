@@ -1707,6 +1707,15 @@ def vk_posts_generate_history(limit: int = Query(default=30, ge=1, le=200)):
 
 
 @router.get(
+    "/posts/history",
+    response_model=VKPostGenerateHistoryListResponse,
+    summary="Alias: list post generation history",
+)
+def vk_posts_history(limit: int = Query(default=30, ge=1, le=200)):
+    return vk_posts_generate_history(limit=limit)
+
+
+@router.get(
     "/posts/generate/history/{history_id}",
     response_model=VKPostGenerateHistoryItemResponse,
     summary="Get one post generation history item",
@@ -1721,6 +1730,15 @@ def vk_posts_generate_history_item(history_id: int):
     return VKPostGenerateHistoryItemResponse.model_validate(payload)
 
 
+@router.get(
+    "/posts/history/{history_id}",
+    response_model=VKPostGenerateHistoryItemResponse,
+    summary="Alias: get one post generation history item",
+)
+def vk_posts_history_item(history_id: int):
+    return vk_posts_generate_history_item(history_id=history_id)
+
+
 @router.delete(
     "/posts/generate/history",
     response_model=VKPostGenerateHistoryClearResponse,
@@ -1729,6 +1747,15 @@ def vk_posts_generate_history_item(history_id: int):
 def vk_posts_generate_history_clear():
     cleared = clear_generated_posts_history()
     return VKPostGenerateHistoryClearResponse(cleared=cleared)
+
+
+@router.delete(
+    "/posts/history",
+    response_model=VKPostGenerateHistoryClearResponse,
+    summary="Alias: clear post generation history",
+)
+def vk_posts_history_clear():
+    return vk_posts_generate_history_clear()
 
 
 @router.delete(
@@ -1743,6 +1770,15 @@ def vk_posts_generate_history_delete_item(history_id: int):
     return VKPostGenerateHistoryDeleteItemResponse(deleted=True, history_id=history_id)
 
 
+@router.delete(
+    "/posts/history/{history_id}",
+    response_model=VKPostGenerateHistoryDeleteItemResponse,
+    summary="Alias: delete one post generation history item",
+)
+def vk_posts_history_delete_item(history_id: int):
+    return vk_posts_generate_history_delete_item(history_id=history_id)
+
+
 @router.get(
     "/group/analyze/history",
     response_model=VKGroupAnalyzeHistoryListResponse,
@@ -1750,6 +1786,15 @@ def vk_posts_generate_history_delete_item(history_id: int):
 )
 def vk_group_analyze_history(limit: int = Query(default=30, ge=1, le=200)):
     return VKGroupAnalyzeHistoryListResponse(items=list_analysis_history(limit=limit))
+
+
+@router.get(
+    "/group/history",
+    response_model=VKGroupAnalyzeHistoryListResponse,
+    summary="Alias: list VK group analysis history",
+)
+def vk_group_history(limit: int = Query(default=30, ge=1, le=200)):
+    return vk_group_analyze_history(limit=limit)
 
 
 @router.get(
@@ -1780,6 +1825,15 @@ def vk_group_analyze_history_item(history_id: int):
     return VKGroupAnalyzeHistoryItemResponse.model_validate(payload)
 
 
+@router.get(
+    "/group/history/{history_id}",
+    response_model=VKGroupAnalyzeHistoryItemResponse,
+    summary="Alias: get one VK group analysis history item",
+)
+def vk_group_history_item(history_id: int):
+    return vk_group_analyze_history_item(history_id=history_id)
+
+
 @router.delete(
     "/group/analyze/history",
     response_model=VKGroupAnalyzeHistoryClearResponse,
@@ -1788,6 +1842,15 @@ def vk_group_analyze_history_item(history_id: int):
 def vk_group_analyze_history_clear():
     cleared = clear_analysis_history()
     return VKGroupAnalyzeHistoryClearResponse(cleared=cleared)
+
+
+@router.delete(
+    "/group/history",
+    response_model=VKGroupAnalyzeHistoryClearResponse,
+    summary="Alias: clear VK group analysis history",
+)
+def vk_group_history_clear():
+    return vk_group_analyze_history_clear()
 
 
 @router.delete(
@@ -1800,6 +1863,15 @@ def vk_group_analyze_history_delete_item(history_id: int):
     if not deleted:
         raise HTTPException(status_code=404, detail="Analysis history item not found")
     return VKGroupAnalyzeHistoryDeleteItemResponse(deleted=True, history_id=history_id)
+
+
+@router.delete(
+    "/group/history/{history_id}",
+    response_model=VKGroupAnalyzeHistoryDeleteItemResponse,
+    summary="Alias: delete one VK group analysis history item",
+)
+def vk_group_history_delete_item(history_id: int):
+    return vk_group_analyze_history_delete_item(history_id=history_id)
 
 
 @router.post(
